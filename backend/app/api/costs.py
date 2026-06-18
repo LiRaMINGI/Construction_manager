@@ -37,17 +37,17 @@ def get_subsection_costs(
     if not subsection:
         raise HTTPException(status_code=404, detail="Подраздел не найден")
     
-    # Считаем материалы
+    # Считаем материалы (quantity * unit_price)
     materials_total = db.query(
-        func.coalesce(func.sum(ObjectMaterial.total_price), 0)
+        func.coalesce(func.sum(ObjectMaterial.quantity * ObjectMaterial.unit_price), 0)
     ).filter(
         ObjectMaterial.object_id == object_id,
         ObjectMaterial.subsection_id == subsection_id
     ).scalar()
     
-    # Считаем трудозатраты
+    # Считаем трудозатраты (hours * hourly_rate)
     labor_total = db.query(
-        func.coalesce(func.sum(ObjectLabor.total_cost), 0)
+        func.coalesce(func.sum(ObjectLabor.hours * ObjectLabor.hourly_rate), 0)
     ).filter(
         ObjectLabor.object_id == object_id,
         ObjectLabor.subsection_id == subsection_id
@@ -95,7 +95,7 @@ def get_section_costs(
     for subsection in subsections:
         # Материалы подраздела
         materials = db.query(
-            func.coalesce(func.sum(ObjectMaterial.total_price), 0)
+            func.coalesce(func.sum(ObjectMaterial.quantity * ObjectMaterial.unit_price), 0)
         ).filter(
             ObjectMaterial.object_id == object_id,
             ObjectMaterial.subsection_id == subsection.id
@@ -103,7 +103,7 @@ def get_section_costs(
         
         # Трудозатраты подраздела
         labor = db.query(
-            func.coalesce(func.sum(ObjectLabor.total_cost), 0)
+            func.coalesce(func.sum(ObjectLabor.hours * ObjectLabor.hourly_rate), 0)
         ).filter(
             ObjectLabor.object_id == object_id,
             ObjectLabor.subsection_id == subsection.id
@@ -140,16 +140,16 @@ def get_object_total(object_id: int, db: Session = Depends(get_db)):
     if not obj:
         raise HTTPException(status_code=404, detail="Объект не найден")
     
-    # Считаем все материалы объекта
+    # Считаем все материалы объекта (quantity * unit_price)
     total_materials = db.query(
-        func.coalesce(func.sum(ObjectMaterial.total_price), 0)
+        func.coalesce(func.sum(ObjectMaterial.quantity * ObjectMaterial.unit_price), 0)
     ).filter(
         ObjectMaterial.object_id == object_id
     ).scalar()
     
-    # Считаем все трудозатраты объекта
+    # Считаем все трудозатраты объекта (hours * hourly_rate)
     total_labor = db.query(
-        func.coalesce(func.sum(ObjectLabor.total_cost), 0)
+        func.coalesce(func.sum(ObjectLabor.hours * ObjectLabor.hourly_rate), 0)
     ).filter(
         ObjectLabor.object_id == object_id
     ).scalar()
