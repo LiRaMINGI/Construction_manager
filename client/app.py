@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QStackedWidget
 from .widgets.sidebar import Sidebar
 from .pages.objects_list import ObjectsListPage
+from .pages.object_detail import ObjectDetailPage
 from . import styles
 
 class MainWindow(QMainWindow):
@@ -10,11 +11,11 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.username = username
         self.current_theme = "dark"
+        self.current_object_id = None
         self.init_ui()
     
     def init_ui(self):
         self.setWindowTitle(f'TGI Construction Manager - {self.username}')
-        # Устанавливаем начальный размер (будет переопределено showMaximized)
         self.setGeometry(100, 100, 1400, 900)
         
         # Центральный виджет
@@ -55,9 +56,12 @@ class MainWindow(QMainWindow):
     
     def create_pages(self):
         """Создать все страницы"""
-        # Страница объектов
+        # Страница списка объектов
         self.objects_page = ObjectsListPage(on_object_double_click=self.open_object_detail)
         self.stack.addWidget(self.objects_page)
+        
+        # Страница объекта (будет создана динамически)
+        self.object_detail_page = None
         
         # Заглушки для других страниц
         self.workers_page = QWidget()
@@ -87,13 +91,27 @@ class MainWindow(QMainWindow):
             self.sidebar.set_active_page(page_name)
     
     def open_object_detail(self, obj):
-        """Открыть детали объекта (будет реализовано)"""
-        from PyQt6.QtWidgets import QMessageBox
-        QMessageBox.information(
-            self, 
-            'Объект', 
-            f'Открываем объект:\n{obj.get("name")}\nID: {obj.get("id")}'
-        )
+        """Открыть страницу объекта"""
+        self.current_object_id = obj.get('id')
+        
+        # Создаём страницу объекта если ещё не создана
+        if self.object_detail_page is None:
+            self.object_detail_page = ObjectDetailPage(
+                object_id=self.current_object_id,
+                on_back=self.back_to_objects
+            )
+            self.stack.addWidget(self.object_detail_page)
+        else:
+            # Обновляем существующую страницу
+            self.object_detail_page.object_id = self.current_object_id
+            self.object_detail_page.load_object_data()
+        
+        # Переключаемся на страницу объекта
+        self.stack.setCurrentWidget(self.object_detail_page)
+    
+    def back_to_objects(self):
+        """Вернуться к списку объектов"""
+        self.navigate_to_page('objects')
     
     def apply_theme(self):
         """Применить текущую тему"""
@@ -111,4 +129,4 @@ class MainWindow(QMainWindow):
     def showEvent(self, event):
         """Показать окно в полноэкранном режиме"""
         super().showEvent(event)
-        self.showMaximized()  # Разворачиваем на весь экран
+        self.showMaximized()

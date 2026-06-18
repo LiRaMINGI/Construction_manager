@@ -10,7 +10,7 @@ QWidget {
 }
 
 QPushButton {
-    background-color: #2196F3;
+    background-color: #1565C0;
     color: white;
     border: none;
     padding: 8px 16px;
@@ -19,25 +19,26 @@ QPushButton {
 }
 
 QPushButton:hover {
-    background-color: #1976D2;
-}
-
-QPushButton:pressed {
     background-color: #0D47A1;
 }
 
-QLineEdit, QTextEdit, QComboBox, QDateEdit, QSpinBox {
+QPushButton:pressed {
+    background-color: #083066;
+}
+
+QLineEdit, QTextEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox {
     border: 1px solid #3a3a5c;
     border-radius: 4px;
     padding: 6px;
     background-color: #2a2a3e;
     color: #ffffff;
-    selection-background-color: #2196F3;
+    selection-background-color: #1565C0;
     selection-color: #ffffff;
 }
 
-QLineEdit:focus, QTextEdit:focus {
-    border: 2px solid #2196F3;
+QLineEdit:focus, QTextEdit:focus, QDoubleSpinBox:focus, QDateEdit:focus {
+    border: 2px solid #1565C0;
+    outline: none;
 }
 
 QTableWidget {
@@ -46,19 +47,31 @@ QTableWidget {
     background-color: #2a2a3e;
     gridline-color: #3a3a5c;
     color: #ffffff;
+    outline: none;
 }
 
 QTableWidget::item {
     padding: 8px;
+    background-color: #2a2a3e;
+    color: #ffffff;
+    border: none;
+    outline: none;
 }
 
 QTableWidget::item:selected {
-    background-color: #2196F3;
+    background-color: #3a3a5c;
     color: white;
+    border: none;
+    outline: none;
+}
+
+QTableWidget::item:focus {
+    border: none;
+    outline: none;
 }
 
 QHeaderView::section {
-    background-color: #2196F3;
+    background-color: #353550;
     color: white;
     padding: 8px;
     border: none;
@@ -96,17 +109,17 @@ QTabBar::tab {
 }
 
 QTabBar::tab:selected {
-    background-color: #2196F3;
+    background-color: #1565C0;
     color: white;
 }
 
 QMenuBar {
-    background-color: #2196F3;
+    background-color: #1565C0;
     color: white;
 }
 
 QMenuBar::item:selected {
-    background-color: #1976D2;
+    background-color: #0D47A1;
 }
 
 QStatusBar {
@@ -134,7 +147,7 @@ QTreeWidget::item {
 }
 
 QTreeWidget::item:selected {
-    background-color: #2196F3;
+    background-color: #3a3a5c;
     color: white;
 }
 
@@ -145,6 +158,49 @@ QScrollArea {
 
 QFrame {
     background-color: transparent;
+}
+
+QMenu {
+    background-color: #2a2a3e;
+    border: 1px solid #3a3a5c;
+    border-radius: 4px;
+    padding: 5px;
+    color: #ffffff;
+}
+
+QMenu::item {
+    padding: 8px 20px;
+    background-color: transparent;
+    color: #ffffff;
+}
+
+QMenu::item:selected {
+    background-color: #1565C0;
+    color: white;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: #3a3a5c;
+    margin: 5px 0;
+}
+
+QMenu::item:disabled {
+    color: #666666;
+}
+
+/* Убираем пунктирный фокус везде */
+QTableWidget:focus {
+    outline: none;
+}
+
+QTableWidget::item:focus {
+    border: none;
+    outline: none;
+}
+
+QPushButton:focus {
+    outline: none;
 }
 """
 
@@ -160,7 +216,7 @@ QWidget {
 }
 
 QPushButton {
-    background-color: #2196F3;
+    background-color: #1565C0;
     color: white;
     border: none;
     padding: 8px 16px;
@@ -169,25 +225,26 @@ QPushButton {
 }
 
 QPushButton:hover {
-    background-color: #1976D2;
-}
-
-QPushButton:pressed {
     background-color: #0D47A1;
 }
 
-QLineEdit, QTextEdit, QComboBox, QDateEdit, QSpinBox {
+QPushButton:pressed {
+    background-color: #083066;
+}
+
+QLineEdit, QTextEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox {
     border: 1px solid #dddddd;
     border-radius: 4px;
     padding: 6px;
     background-color: #ffffff;
     color: #000000;
-    selection-background-color: #2196F3;
+    selection-background-color: #1565C0;
     selection-color: #ffffff;
 }
 
-QLineEdit:focus, QTextEdit:focus {
-    border: 2px solid #2196F3;
+QLineEdit:focus, QTextEdit:focus, QDoubleSpinBox:focus, QDateEdit:focus {
+    border: 2px solid #1565C0;
+    outline: none;
 }
 
 QTableWidget {
@@ -196,19 +253,29 @@ QTableWidget {
     background-color: #ffffff;
     gridline-color: #e0e0e0;
     color: #000000;
+    outline: none;
 }
 
 QTableWidget::item {
     padding: 8px;
+    border: none;
+    outline: none;
 }
 
 QTableWidget::item:selected {
-    background-color: #2196F3;
+    background-color: #3a3a5c;
     color: white;
+    border: none;
+    outline: none;
+}
+
+QTableWidget::item:focus {
+    border: none;
+    outline: none;
 }
 
 QHeaderView::section {
-    background-color: #2196F3;
+    background-color: #353550;
     color: white;
     padding: 8px;
     border: none;
@@ -229,7 +296,7 @@ QGroupBox {
 }
 
 QGroupBox::title {
-    color: #2196F3;
+    color: #1565C0;
 }
 
 QTabWidget::pane {
@@ -246,17 +313,17 @@ QTabBar::tab {
 }
 
 QTabBar::tab:selected {
-    background-color: #2196F3;
+    background-color: #1565C0;
     color: white;
 }
 
 QMenuBar {
-    background-color: #2196F3;
+    background-color: #1565C0;
     color: white;
 }
 
 QMenuBar::item:selected {
-    background-color: #1976D2;
+    background-color: #0D47A1;
 }
 
 QStatusBar {
@@ -284,7 +351,7 @@ QTreeWidget::item {
 }
 
 QTreeWidget::item:selected {
-    background-color: #2196F3;
+    background-color: #3a3a5c;
     color: white;
 }
 
@@ -296,7 +363,50 @@ QScrollArea {
 QFrame {
     background-color: transparent;
 }
+
+QMenu {
+    background-color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    padding: 5px;
+    color: #333333;
+}
+
+QMenu::item {
+    padding: 8px 20px;
+    background-color: transparent;
+    color: #333333;
+}
+
+QMenu::item:selected {
+    background-color: #1565C0;
+    color: white;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: #e0e0e0;
+    margin: 5px 0;
+}
+
+QMenu::item:disabled {
+    color: #999999;
+}
+
+QTableWidget:focus {
+    outline: none;
+}
+
+QTableWidget::item:focus {
+    border: none;
+    outline: none;
+}
+
+QPushButton:focus {
+    outline: none;
+}
 """
+
 
 def get_stylesheet(theme: str = "dark") -> str:
     """Получить таблицу стилей для темы"""

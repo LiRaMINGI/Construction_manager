@@ -202,6 +202,7 @@ class ObjectLabor(Base):
     labor_id = Column(Integer, ForeignKey("tgi.labor_catalog.id", ondelete="SET NULL"))
     hours = Column(DECIMAL(10, 2), nullable=False, default=0)
     hourly_rate = Column(DECIMAL(10, 2), nullable=False, default=0)
+    unit = Column(String, nullable=True)
     #total_cost = Column(DECIMAL(12, 2))  # Вычисляемое поле в БД
     is_custom = Column(Boolean, default=False)
     custom_name = Column(String(200))

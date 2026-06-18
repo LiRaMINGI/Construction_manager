@@ -71,3 +71,33 @@ def delete_object(object_id: int, db: Session = Depends(get_db)):
     db.delete(db_object)
     db.commit()
     return {"message": "Объект успешно удалён"}
+
+@router.put("/{object_id}", response_model=ObjectResponse)
+def update_object(object_id: int, data: ObjectCreate, db: Session = Depends(get_db)):
+    """Обновить объект"""
+    obj = db.query(Object).filter(Object.id == object_id).first()
+    if not obj:
+        raise HTTPException(status_code=404, detail="Объект не найден")
+    
+    # Обновляем поля
+    obj.name = data.name
+    obj.address = data.address
+    obj.status = data.status
+    obj.total_area = data.total_area
+    obj.useful_area = data.useful_area
+    obj.start_date = data.start_date
+    obj.end_date = data.end_date
+    
+    db.commit()
+    db.refresh(obj)
+    
+    return {
+        "id": obj.id,
+        "name": obj.name,
+        "address": obj.address,
+        "status": obj.status,
+        "total_area": float(obj.total_area) if obj.total_area else 0,
+        "useful_area": float(obj.useful_area) if obj.useful_area else 0,
+        "start_date": str(obj.start_date) if obj.start_date else None,
+        "end_date": str(obj.end_date) if obj.end_date else None
+    }

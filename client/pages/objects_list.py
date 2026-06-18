@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 from ..api_client import APIClient
 
+
 class ObjectsListPage(QWidget):
     """Страница списка объектов"""
     
@@ -39,6 +40,12 @@ class ObjectsListPage(QWidget):
                 padding: 8px 12px;
                 font-size: 13px;
                 border-radius: 6px;
+                background-color: #2a2a3e;
+                color: #ffffff;
+                border: 1px solid #3a3a5c;
+            }
+            QLineEdit:focus {
+                border: 2px solid #2196F3;
             }
         """)
         self.search_input.textChanged.connect(self.filter_objects)
@@ -67,25 +74,33 @@ class ObjectsListPage(QWidget):
             'Общая пл.', 'Полезная пл.', 'Начало', 'Конец'
         ])
         
-        # Стили таблицы
+        # Стили таблицы (единообразные с материалами и трудозатратами)
         self.table.setStyleSheet("""
             QTableWidget {
+                background-color: #2a2a3e;
+                color: #ffffff;
                 border: 1px solid #3a3a5c;
-                border-radius: 4px;
-                gridline-color: #2a2a3e;
-                font-size: 13px;
+                gridline-color: #3a3a5c;
             }
             QTableWidget::item {
                 padding: 10px;
+                background-color: #2a2a3e;
+                color: #ffffff;
                 min-height: 35px;
+                border: none;  /* ← ДОБАВИТЬ */
             }
             QTableWidget::item:selected {
-                background-color: #2196F3;
+                background-color: #3a3a5c;
                 color: white;
+                border: none;  /* ← ДОБАВИТЬ */
+            }
+            QTableWidget::item:focus {
+                border: none;  /* ← ДОБАВИТЬ - убирает пунктир */
+                outline: none;  /* ← ДОБАВИТЬ */
             }
             QHeaderView::section {
-                background-color: #2196F3;
-                color: white;
+                background-color: #353550;
+                color: #ffffff;
                 padding: 12px;
                 border: none;
                 font-weight: bold;
@@ -117,7 +132,8 @@ class ObjectsListPage(QWidget):
         self.table.setColumnWidth(7, 120)  # Конец
         
         # Высота строк
-        self.table.verticalHeader().setDefaultSectionSize(45)  # Увеличенная высота строк
+        self.table.verticalHeader().setDefaultSectionSize(45)
+        self.table.verticalHeader().setVisible(False)  # Скрываем вертикальный заголовок
         
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -162,7 +178,7 @@ class ObjectsListPage(QWidget):
             
             # Адрес (с полным текстом в tooltip)
             address_item = QTableWidgetItem(obj.get('address', ''))
-            address_item.setToolTip(obj.get('address', ''))  # Полный адрес при наведении
+            address_item.setToolTip(obj.get('address', ''))
             self.table.setItem(row, 2, address_item)
             
             # Статус
