@@ -3,26 +3,21 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from ..database import get_db
 from ..models import (
-    WorkSection, WorkSubsection, ObjectMaterial, ObjectLabor, Task
+    WorkSection, WorkSubsection, ObjectMaterial, ObjectLabor, Task, Object
 )
 from sqlalchemy import func
+from datetime import date
 
 router = APIRouter(prefix="/api/sections", tags=["Разделы и подразделы работ"])
-
 
 @router.get("/object/{object_id}/structure")
 def get_object_structure(object_id: int, db: Session = Depends(get_db)):
     """Полная структура объекта: разделы → подразделы → материалы/трудозатраты"""
-    
-    # Проверяем существование объекта
-    from ..models import Object
     obj = db.query(Object).filter(Object.id == object_id).first()
     if not obj:
         raise HTTPException(status_code=404, detail="Объект не найден")
     
-    # Получаем все разделы
     sections = db.query(WorkSection).order_by(WorkSection.display_order).all()
-    
     result = []
     
     for section in sections:
@@ -33,7 +28,6 @@ def get_object_structure(object_id: int, db: Session = Depends(get_db)):
             "subsections": []
         }
         
-        # Получаем подразделы этого раздела
         subsections = db.query(WorkSubsection).filter(
             WorkSubsection.section_id == section.id
         ).order_by(WorkSubsection.display_order).all()
@@ -47,8 +41,11 @@ def get_object_structure(object_id: int, db: Session = Depends(get_db)):
             
             materials_list = []
             for m in materials:
+                # Получаем название и единицу
                 material_name = m.custom_name or (m.material.name if m.material else "Неизвестно")
-                unit = m.material.unit if m.material else "шт"
+                # Единица: из справочника или дефолт
+                unit = m.unit or (m.material.unit if m.material else "шт")
+                
                 materials_list.append({
                     "id": m.id,
                     "name": material_name,
@@ -74,17 +71,14 @@ def get_object_structure(object_id: int, db: Session = Depends(get_db)):
                     "name": labor_name,
                     "hours": float(l.hours),
                     "hourly_rate": float(l.hourly_rate),
-                    "unit": l.unit or "",
+                    "unit": l.unit or "чел-ч",
                     "total": float(l.hours * l.hourly_rate)
                 })
             
             labor_cost = sum(item["total"] for item in labor_list)
             
-            # Задачи подраздела (упрощённая связь по названию)
-            tasks = db.query(Task).filter(
-                Task.object_id == object_id
-            ).all()
-            
+            # Задачи подраздела
+            tasks = db.query(Task).filter(Task.object_id == object_id).all()
             tasks_list = []
             for t in tasks:
                 tasks_list.append({
@@ -98,9 +92,12 @@ def get_object_structure(object_id: int, db: Session = Depends(get_db)):
             # Длительность (по задачам)
             duration = 0
             if tasks_list:
-                task_dates = [(t["start_date"], t["end_date"]) for t in tasks_list if t["start_date"] and t["end_date"]]
+                task_dates = [
+                    (t["start_date"], t["end_date"]) 
+                    for t in tasks_list 
+                    if t["start_date"] and t["end_date"]
+                ]
                 if task_dates:
-                    from datetime import date
                     min_start = min(date.fromisoformat(d[0]) for d in task_dates)
                     max_end = max(date.fromisoformat(d[1]) for d in task_dates)
                     duration = (max_end - min_start).days
@@ -120,7 +117,6 @@ def get_object_structure(object_id: int, db: Session = Depends(get_db)):
             
             section_data["subsections"].append(subsection_data)
         
-        # Общая стоимость раздела
         section_total = sum(s["grand_total"] for s in section_data["subsections"])
         section_data["total"] = section_total
         

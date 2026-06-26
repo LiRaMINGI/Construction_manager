@@ -6,14 +6,13 @@ from . import styles
 
 class MainWindow(QMainWindow):
     """Главное окно приложения"""
-    
     def __init__(self, username: str = "Администратор"):
         super().__init__()
         self.username = username
         self.current_theme = "dark"
         self.current_object_id = None
         self.init_ui()
-    
+
     def init_ui(self):
         self.setWindowTitle(f'TGI Construction Manager - {self.username}')
         self.setGeometry(100, 100, 1400, 900)
@@ -53,7 +52,7 @@ class MainWindow(QMainWindow):
         
         # Строка состояния
         self.statusBar().showMessage('Готов к работе')
-    
+
     def create_pages(self):
         """Создать все страницы"""
         # Страница списка объектов
@@ -71,11 +70,11 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.reports_page)
         
         self.calendar_page = QWidget()
-        self.stack.addWidget(self.calendar_page)
+        self.stack.addWidget(self.calendar_page) 
         
         self.settings_page = QWidget()
         self.stack.addWidget(self.settings_page)
-    
+
     def navigate_to_page(self, page_name: str):
         """Переключение между страницами"""
         pages = {
@@ -89,7 +88,7 @@ class MainWindow(QMainWindow):
         if page_name in pages:
             self.stack.setCurrentIndex(pages[page_name])
             self.sidebar.set_active_page(page_name)
-    
+
     def open_object_detail(self, obj):
         """Открыть страницу объекта"""
         self.current_object_id = obj.get('id')
@@ -108,11 +107,11 @@ class MainWindow(QMainWindow):
         
         # Переключаемся на страницу объекта
         self.stack.setCurrentWidget(self.object_detail_page)
-    
+
     def back_to_objects(self):
         """Вернуться к списку объектов"""
         self.navigate_to_page('objects')
-    
+
     def apply_theme(self):
         """Применить текущую тему"""
         from PyQt6.QtWidgets import QApplication
@@ -120,12 +119,12 @@ class MainWindow(QMainWindow):
         if app:
             stylesheet = styles.get_stylesheet(self.current_theme)
             app.setStyleSheet(stylesheet)
-    
+
     def toggle_theme(self):
         """Переключить тему"""
         self.current_theme = "light" if self.current_theme == "dark" else "dark"
         self.apply_theme()
-    
+
     def showEvent(self, event):
         """Показать окно в полноэкранном режиме"""
         super().showEvent(event)

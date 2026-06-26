@@ -7,7 +7,6 @@ from PyQt6.QtCore import Qt, QDate
 from ..api_client import APIClient
 from .structure_tab import StructureTab
 
-
 # Маппинг статусов: отображаемый текст → значение для API
 STATUS_MAP = {
     'Активно': 'active',
@@ -25,7 +24,7 @@ class ObjectDetailPage(QWidget):
     def __init__(self, object_id: int, on_back):
         super().__init__()
         self.object_id = object_id
-        self.on_back = on_back
+        self.on_back_callback = on_back
         self.api = APIClient()
         self.object_data = None
         self.is_editing = False
@@ -59,11 +58,30 @@ class ObjectDetailPage(QWidget):
         back_btn.clicked.connect(self.on_back)
         header_layout.addWidget(back_btn)
 
-        self.title_label = QLabel('Загрузка...')
-        self.title_label.setStyleSheet('font-size: 24px; font-weight: bold; color: #2196F3;')
-        header_layout.addWidget(self.title_label)
+        # РЕДАКТИРУЕМОЕ НАЗВАНИЕ ОБЪЕКТА
+        self.title_input = QLineEdit()
+        self.title_input.setStyleSheet("""
+            QLineEdit {
+                font-size: 24px;
+                font-weight: bold;
+                color: #2196F3;
+                background-color: transparent;
+                border: none;
+                border-bottom: 2px solid transparent;
+                padding: 5px;
+            }
+            QLineEdit:hover {
+                border-bottom: 2px solid #3a3a5c;
+            }
+            QLineEdit:focus {
+                border-bottom: 2px solid #2196F3;
+                background-color: #2a2a3e;
+            }
+        """)
+        self.title_input.setPlaceholderText('Загрузка...')
+        header_layout.addWidget(self.title_input, 1)
 
-        header_layout.addStretch()
+        
 
         layout.addLayout(header_layout)
 
@@ -198,7 +216,7 @@ class ObjectDetailPage(QWidget):
             ('useful_area', 'Полезная площадь:', 'text'),
             ('start_date', 'Начало:', 'date'),
             ('end_date', 'Окончание:', 'date'),
-            ('status', 'Статус:', 'combo'),  # ← Используем QComboBox
+            ('status', 'Статус:', 'combo'),
         ]
 
         for field_id, label_text, field_type in info_fields:
@@ -236,7 +254,6 @@ class ObjectDetailPage(QWidget):
                 self.info_inputs[field_id] = date_input
                 row_layout.addWidget(date_input, 1)
             elif field_type == 'combo':
-                # QComboBox для статуса
                 combo = QComboBox()
                 combo.addItems(['Активно', 'Завершено', 'Заморожено'])
                 combo.setStyleSheet("""
@@ -423,9 +440,9 @@ class ObjectDetailPage(QWidget):
     def get_status_color(self, status_value: str) -> str:
         """Получить цвет для статуса"""
         colors = {
-            'active': '#4CAF50',      # Зелёный
-            'completed': '#2196F3',   # Синий
-            'frozen': '#FF9800'       # Оранжевый
+            'active': '#4CAF50',
+            'completed': '#2196F3',
+            'frozen': '#FF9800'
         }
         return colors.get(status_value, '#aaaaaa')
 
@@ -434,15 +451,15 @@ class ObjectDetailPage(QWidget):
         try:
             self.object_data = self.api.get_object(self.object_id)
 
-            self.title_label.setText(self.object_data.get('name', 'Объект'))
+            self.title_input.setText(self.object_data.get('name', 'Объект'))
 
             self.info_widgets['address'].setText(self.object_data.get('address', 'Не указан'))
             self.info_widgets['total_area'].setText(f"{self.object_data.get('total_area', 0)} м²")
             self.info_widgets['useful_area'].setText(f"{self.object_data.get('useful_area', 0)} м²")
-            
+
             start_date = self.object_data.get('start_date')
             self.info_widgets['start_date'].setText(start_date if start_date else 'Не указана')
-            
+
             end_date = self.object_data.get('end_date')
             self.info_widgets['end_date'].setText(end_date if end_date else 'Не указан')
 
@@ -515,7 +532,6 @@ class ObjectDetailPage(QWidget):
                         except:
                             widget.setDate(QDate.currentDate())
                 elif field_id in ('total_area', 'useful_area'):
-                    # Извлекаем только число из "500.00 м²"
                     text = self.info_widgets[field_id].text()
                     number_str = text.replace(' м²', '').replace('м²', '').replace('м2', '').replace(' m2', '').strip()
                     try:
@@ -523,7 +539,6 @@ class ObjectDetailPage(QWidget):
                     except:
                         widget.setText('0')
                 elif field_id == 'status':
-                    # Для QComboBox — выбираем нужный элемент
                     status_value = self.object_data.get('status', 'active')
                     status_display = self.get_status_display(status_value)
                     index = widget.findText(status_display)
@@ -541,10 +556,10 @@ class ObjectDetailPage(QWidget):
         try:
             total_area_text = self.info_inputs['total_area'].text().strip()
             useful_area_text = self.info_inputs['useful_area'].text().strip()
-            
+
             total_area_text = total_area_text.replace('м²', '').replace('м2', '').replace(' m2', '').strip()
             useful_area_text = useful_area_text.replace('м²', '').replace('м2', '').replace(' m2', '').strip()
-            
+
             total_area = float(total_area_text) if total_area_text else 0
             useful_area = float(useful_area_text) if useful_area_text else 0
 
@@ -553,9 +568,9 @@ class ObjectDetailPage(QWidget):
             status_value = STATUS_MAP.get(status_display, 'active')
 
             data = {
-                'name': self.object_data.get('name', ''),
+                'name': self.title_input.text().strip(),
                 'address': self.info_inputs['address'].text(),
-                'status': status_value,  # ← Чистое значение: active/completed/frozen
+                'status': status_value,
                 'total_area': total_area,
                 'useful_area': useful_area,
                 'start_date': self.info_inputs['start_date'].date().toString('yyyy-MM-dd'),
@@ -579,10 +594,35 @@ class ObjectDetailPage(QWidget):
         except Exception as e:
             QMessageBox.critical(self, 'Ошибка', f'Не удалось сохранить:\n{str(e)}')
 
+    def save_object_name(self):
+        """Сохранить изменённое название объекта"""
+        try:
+            new_name = self.title_input.text().strip()
+            if not new_name:
+                QMessageBox.warning(self, 'Внимание', 'Название не может быть пустым')
+                return
+
+            data = {
+                'name': new_name,
+                'address': self.object_data.get('address', ''),
+                'status': self.object_data.get('status', 'active'),
+                'total_area': float(self.object_data.get('total_area', 0)),
+                'useful_area': float(self.object_data.get('useful_area', 0)),
+                'start_date': self.object_data.get('start_date'),
+                'end_date': self.object_data.get('end_date')
+            }
+
+            self.api.update_object(self.object_id, data)
+            QMessageBox.information(self, 'Успех', 'Название обновлено')
+            self.load_object_data()
+
+        except Exception as e:
+            QMessageBox.critical(self, 'Ошибка', f'Не удалось сохранить:\n{str(e)}')
+
     def cancel_edit(self):
         """Отменить редактирование"""
         self.toggle_edit_mode()
 
     def on_back(self):
         """Вернуться назад"""
-        self.on_back()
+        self.on_back_callback()

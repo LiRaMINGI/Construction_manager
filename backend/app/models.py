@@ -179,6 +179,7 @@ class ObjectMaterial(Base):
     material_id = Column(Integer, ForeignKey("tgi.materials_catalog.id", ondelete="SET NULL"))
     quantity = Column(DECIMAL(12, 3), nullable=False, default=0)
     unit_price = Column(DECIMAL(12, 2), nullable=False, default=0)
+    unit = Column(String(50), nullable=True)
     #total_price = Column(DECIMAL(12, 2))  # Вычисляемое поле в БД
     is_custom = Column(Boolean, default=False)
     custom_name = Column(String(200))

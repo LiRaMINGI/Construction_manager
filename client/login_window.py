@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QLabel, QLineEdit, 
+    QWidget, QVBoxLayout, QLabel, QLineEdit,
     QPushButton, QMessageBox
 )
 from PyQt6.QtCore import Qt
@@ -11,10 +11,9 @@ class LoginWindow(QWidget):
         super().__init__()
         self.main_window_callback = main_window_callback
         self.init_ui()
-    
+
     def init_ui(self):
         self.setWindowTitle('TGI Construction Manager - Вход')
-        # Увеличил высоту окна
         self.setFixedSize(400, 520)
         
         # Тёмная тема
@@ -82,7 +81,7 @@ class LoginWindow(QWidget):
         login_label.setStyleSheet('color: #cccccc; font-size: 12px; font-weight: bold;')
         layout.addWidget(login_label)
         
-        # Поле логина
+        # Поле логина 
         self.username_input = QLineEdit()
         self.username_input.setPlaceholderText('Введите ваш логин')
         self.username_input.setMinimumHeight(40)
@@ -104,7 +103,7 @@ class LoginWindow(QWidget):
         
         layout.addSpacing(20)
         
-        # Кнопка входа (уменьшил padding)
+        # Кнопка входа
         login_btn = QPushButton('🚪 Войти')
         login_btn.setMinimumHeight(42)
         login_btn.clicked.connect(self.login)
@@ -118,14 +117,14 @@ class LoginWindow(QWidget):
         layout.addWidget(exit_btn)
         
         # Подсказка внизу
-        hint = QLabel('ℹ️ Регистрация пока недоступна. Обратитесь к администратору.')
+        hint = QLabel('️ Регистрация пока недоступна. Обратитесь к администратору.')
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         hint.setStyleSheet('color: #666666; font-size: 9px; margin-top: 15px;')
         hint.setWordWrap(True)
         layout.addWidget(hint)
         
         self.setLayout(layout)
-    
+
     def login(self):
         username = self.username_input.text().strip()
         password = self.password_input.text().strip()

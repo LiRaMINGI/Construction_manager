@@ -7,9 +7,6 @@ from ..models import ObjectLabor, Object, WorkSubsection
 
 router = APIRouter(prefix="/api/labor", tags=["Трудозатраты"])
 
-
-# === Pydantic схемы ===
-
 class LaborCreate(BaseModel):
     object_id: int
     subsection_id: int
@@ -17,15 +14,13 @@ class LaborCreate(BaseModel):
     custom_name: Optional[str] = None
     hours: float
     hourly_rate: float
-    unit: Optional[str] = None  # ← ДОБАВИТЬ
-
+    unit: Optional[str] = None
 
 class LaborUpdate(BaseModel):
     hours: Optional[float] = None
     hourly_rate: Optional[float] = None
     custom_name: Optional[str] = None
-    unit: Optional[str] = None  # ← ДОБАВИТЬ
-
+    unit: Optional[str] = None
 
 class LaborResponse(BaseModel):
     id: int
@@ -35,14 +30,11 @@ class LaborResponse(BaseModel):
     custom_name: Optional[str]
     hours: float
     hourly_rate: float
-    unit: Optional[str]  # ← ДОБАВИТЬ
+    unit: Optional[str]
     total: float
     
     class Config:
         from_attributes = True
-
-
-# === Эндпоинты ===
 
 @router.get("/object/{object_id}", response_model=List[LaborResponse])
 def get_object_labor(object_id: int, db: Session = Depends(get_db)):
@@ -62,12 +54,11 @@ def get_object_labor(object_id: int, db: Session = Depends(get_db)):
             "custom_name": l.custom_name,
             "hours": float(l.hours),
             "hourly_rate": float(l.hourly_rate),
-            "unit": l.unit or "",  # ← ДОБАВИТЬ
+            "unit": l.unit or "",
             "total": total
         })
     
     return result
-
 
 @router.post("/", response_model=LaborResponse)
 def create_labor(data: LaborCreate, db: Session = Depends(get_db)):
@@ -89,7 +80,7 @@ def create_labor(data: LaborCreate, db: Session = Depends(get_db)):
         custom_name=data.custom_name,
         hours=data.hours,
         hourly_rate=data.hourly_rate,
-        unit=data.unit  # ← ДОБАВИТЬ
+        unit=data.unit
     )
     
     db.add(labor)
@@ -106,10 +97,9 @@ def create_labor(data: LaborCreate, db: Session = Depends(get_db)):
         "custom_name": labor.custom_name,
         "hours": float(labor.hours),
         "hourly_rate": float(labor.hourly_rate),
-        "unit": labor.unit or "",  # ← ДОБАВИТЬ
+        "unit": labor.unit or "",
         "total": total
     }
-
 
 @router.put("/{labor_id}", response_model=LaborResponse)
 def update_labor(labor_id: int, data: LaborUpdate, db: Session = Depends(get_db)):
@@ -127,7 +117,7 @@ def update_labor(labor_id: int, data: LaborUpdate, db: Session = Depends(get_db)
         labor.hourly_rate = data.hourly_rate
     if data.custom_name is not None:
         labor.custom_name = data.custom_name
-    if data.unit is not None:  # ← ДОБАВИТЬ
+    if data.unit is not None:
         labor.unit = data.unit
     
     db.commit()
@@ -143,10 +133,9 @@ def update_labor(labor_id: int, data: LaborUpdate, db: Session = Depends(get_db)
         "custom_name": labor.custom_name,
         "hours": float(labor.hours),
         "hourly_rate": float(labor.hourly_rate),
-        "unit": labor.unit or "",  # ← ДОБАВИТЬ
+        "unit": labor.unit or "",
         "total": total
     }
-
 
 @router.delete("/{labor_id}")
 def delete_labor(labor_id: int, db: Session = Depends(get_db)):
